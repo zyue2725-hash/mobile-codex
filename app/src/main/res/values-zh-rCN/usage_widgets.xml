@@ -1,0 +1,7 @@
+<resources>
+    <string name="codex_usage_widget">Codex 使用限额</string>
+    <string name="claude_usage_widget">Claude 使用限额</string>
+    <string name="gemini_usage_widget">Gemini 使用限额</string>
+    <string name="usage_widget_description">剩余使用量和重置时间</string>
+    <string name="usage_widget_refresh">刷新使用量</string>
+</resources>
