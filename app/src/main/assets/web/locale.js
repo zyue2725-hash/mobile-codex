@@ -19,7 +19,7 @@
     const value = active === 'ko' ? key
       : active === 'zh-Hans' ? (chinese[key] ?? english[key] ?? key)
       : (english[key] ?? key);
-    return value.replace(/\\{([a-zA-Z]+)\\}/g, (token, name) =>
+    return value.replace(/\{([a-zA-Z]+)\}/g, (token, name) =>
       Object.hasOwn(args, name) ? String(args[name]) : token);
   };
   const bindings = [];
