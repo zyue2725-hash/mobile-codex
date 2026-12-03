@@ -23,6 +23,8 @@ public class UsageWidgetTest {
     @Before public void before() {
         context = RuntimeEnvironment.getApplication();
         context.getSharedPreferences("usage_widgets", 0).edit().clear().commit();
+        context.getSharedPreferences("appearance", 0).edit().clear().commit();
+        AppLanguage.initialize(context);
         context.getSystemService(JobScheduler.class).cancelAll();
     }
     @Test public void changingAccountsCannotExposePreviousAccountsBalance() {
@@ -67,6 +69,18 @@ public class UsageWidgetTest {
         assertEquals("Weekly · Gemini", UsageWidgetRenderer.rowLabel(context, "Gemini Models · Weekly Limit Remaining"));
         assertEquals("Weekly · Gemini 4 Argon", UsageWidgetRenderer.rowLabel(context, "Gemini 4 Argon · Gemini 4 Argon Weekly Limit"));
         assertEquals("5 hours", UsageWidgetRenderer.rowLabel(context, "session"));
+    }
+    @Test public void usageWidgetLabelsAndDescriptionsUseSimplifiedChinese() throws Exception {
+        AppLanguage.set(context, "zh-Hans");
+        assertEquals("每周", UsageWidgetRenderer.chipLabel(context, "Gemini Models · Weekly Limit Remaining"));
+        assertEquals("5 小时", UsageWidgetRenderer.chipLabel(context, "Gemini Models · Five Hour Limit Remaining"));
+        assertEquals("每周 · Gemini", UsageWidgetRenderer.rowLabel(context, "Gemini Models · Weekly Limit Remaining"));
+        UsageWidgetData data = new UsageWidgetData("ready", System.currentTimeMillis(),
+            List.of(new UsageWidgetData.Limit("week", 28, 0)));
+        String description = UsageWidgetRenderer.description(context, "codex", data);
+        assertTrue(description.contains("每周"));
+        assertTrue(description.contains("剩余 28%"));
+        assertTrue(description.contains("上次检查"));
     }
     @Test public void onlyGeminiChipsNameASpecificModel() {
         assertEquals("Argon", UsageWidgetRenderer.modelName("agy", "Gemini 4 Argon · Gemini 4 Argon Weekly Limit"));
