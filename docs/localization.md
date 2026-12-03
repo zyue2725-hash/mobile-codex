@@ -6,6 +6,12 @@ UI strings are explicitly translated with `t(source)` in JavaScript and `Texts.t
 
 Use named placeholders for messages with dynamic values. Do not translate protocol identifiers, model responses, or data received from tools. Tests cover catalog parity, missing keys, switching languages with existing drafts, and preserving user content. Native accessibility descriptions use Android resource locale selection.
 
-Chinese (Simplified) and Japanese are potential future translations, not selectable languages yet. To add one: provide a complete reviewed catalog, extend both locale selectors/resolvers, translate Android accessibility resources, and test long labels and input composition on a real device. Do not display an option backed by an incomplete translation.
+## Adding Simplified Chinese
+
+Chinese (Simplified) must not be offered in the language selector until its catalog is complete and reviewed. The canonical Android catalog is `app/src/main/assets/translations-zh-Hans.json`; the packaged Web catalog is `app/src/main/assets/web/translations-zh-Hans.js`. Keep the Web object named `window.MobileCodexChinese` byte-for-byte equivalent in data to the Android JSON catalog.
+
+Run `python3 tools/check_zh_catalog.py` before enabling the locale. It checks complete key coverage against the English catalog, rejects unexpected keys, verifies named placeholders, and verifies Android/Web catalog parity. Do not translate protocol identifiers, model responses, user messages, filenames, terminal output, or editor contents.
+
+After catalog completion, wire the locale through both Android and Web selectors/resolvers, native accessibility resources, and tests. Test language switching with existing drafts and long labels on a real device. A partial catalog is a development artifact only and must never be exposed as a selectable language.
 
 README.md is the English entry point; README.ko.md is Korean. Keep installation, signing, and feature descriptions aligned.
