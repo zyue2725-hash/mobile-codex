@@ -11,7 +11,11 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=29, application=Application.class, qualifiers="en")
 public class AppLanguageTest {
-    @After public void cleanup(){Texts.configure(true,java.util.Map.of());}
+    @Before public void setup(){RuntimeEnvironment.getApplication().getSharedPreferences("appearance",0).edit().clear().commit();}
+    @After public void cleanup(){
+        RuntimeEnvironment.getApplication().getSharedPreferences("appearance",0).edit().clear().commit();
+        Texts.configure(true,java.util.Map.of());
+    }
     @Test public void simplifiedChineseCatalogLoadsAndPreservesUnknownText()throws Exception{
         var context=RuntimeEnvironment.getApplication();AppLanguage.initialize(context);
         AppLanguage.set(context,"zh-Hans");
