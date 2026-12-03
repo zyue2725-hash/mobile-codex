@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check Simplified Chinese catalog
+        run: python3 tools/check_zh_catalog.py
       # UI_REUSE_START
       - name: Verify reusable UI checks
         id: reuse
