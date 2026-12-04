@@ -31,10 +31,22 @@ function setup(overrides = {}, options = {}) {
   });}};
   w.Native.locale = () => JSON.stringify({choice:options.language || 'ko',systemLanguage:options.systemLanguage || 'ko'});
   w.Native.textSize = () => JSON.stringify({percent:options.textSize ?? 100});
-  w.eval(fs.readFileSync(root+'translations.js','utf8')); w.eval(fs.readFileSync(root+'locale.js','utf8'));
+  w.eval(fs.readFileSync(root+'translations.js','utf8')); w.eval(fs.readFileSync(root+'translations-zh-Hans.js','utf8')); w.eval(fs.readFileSync(root+'locale.js','utf8'));
   w.eval(fs.readFileSync(root+'ui-core.js','utf8')); w.eval(fs.readFileSync(root+'app.js','utf8'));
   return {w,calls,responses,snapshot,frames};
 }
+test('Simplified Chinese can be selected and localizes app UI without translating user content',async()=>{
+ const {w,calls}=setup({}, {language:'ko'});await tick();
+ const d=w.document,select=d.getElementById('language');
+ assert.ok([...select.options].some(option=>option.value==='zh-Hans'&&option.textContent==='简体中文'));
+ assert.equal(w.MobileCodexLocale.language(),'ko');
+ select.value='zh-Hans';select.dispatchEvent(new w.Event('change'));await tick();
+ assert.equal(w.MobileCodexLocale.language(),'zh-Hans');
+ assert.equal(d.getElementById('settings').textContent.trim(),'设置');
+ assert.equal(w.MobileCodexLocale.t('대기 메시지 {count}건',{count:3}),'3 条待发送消息');
+ assert.equal(w.MobileCodexLocale.t('user content'),'user content');
+ assert.ok(calls.some(call=>call.action==='ui.locale'&&call.args.language==='zh-Hans'));
+});
 test('a Codex widget opens usage settings and keeps the existing chat draft',async()=>{
  const {w,calls}=setup();await tick();
  w.document.getElementById('prompt').value='unsent draft';calls.length=0;
