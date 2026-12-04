@@ -91,7 +91,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Require the original signing key for update builds
-        if: github.event_name != 'pull_request' || env.PRIVATE_TEST_PR == 'true'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || env.PRIVATE_TEST_PR == 'true'
         env:
           MOBILE_CODEX_SIGNING_JSON: ${{ secrets.MOBILE_CODEX_SIGNING_JSON }}
         run: python3 tools/sign_ci_apk.py --check-config
@@ -269,6 +269,18 @@ jobs:
                   out.write('APK and corresponding tool sources are separate release assets.\n')
           print(f'Private test build published: {url}')
           PY
+      - name: Upload standalone fork debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'workflow_dispatch' && github.repository != 'nokryong/mobile-codex' && github.ref != 'refs/heads/main'
+        with:
+          name: mobile-codex-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            LICENSE
+            THIRD_PARTY_NOTICES.md
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload explicitly requested test APK only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name != 'pull_request' && (inputs.apk_only || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
