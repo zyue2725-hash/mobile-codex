@@ -281,6 +281,18 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
+      - name: Upload standalone fork debug APK for pull requests
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'pull_request' && github.repository == 'zyue2725-hash/mobile-codex'
+        with:
+          name: mobile-codex-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            LICENSE
+            THIRD_PARTY_NOTICES.md
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload explicitly requested test APK only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name != 'pull_request' && github.repository == 'nokryong/mobile-codex' && inputs.apk_only
